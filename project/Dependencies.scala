@@ -6,13 +6,12 @@ object Dependencies:
 
   object V:
 
-    val catsEffect  = "3.7.1"
-    val fs2         = "3.14.0"
-    val scalajsDom  = "2.8.1"
-    val circe       = "0.14.17"
-    val laminar     = "18.0.0-M5"
-    val megalingual = "0.7.0"
-    val munit       = "1.3.6"
+    val catsEffect = "3.7.1"
+    val fs2        = "3.14.0"
+    val scalajsDom = "2.8.1"
+    val circe      = "0.14.17"
+    val laminar    = "18.0.0-M5"
+    val munit      = "1.3.6"
 
     val munitCatsEffect = "2.2.1"
 
@@ -38,8 +37,15 @@ object Dependencies:
 
   lazy val laminar = libraryDependencies += "com.raquo" %% "laminar" % V.laminar
 
-  lazy val megalingual = libraryDependencies +=
-    "com.alecdorrington" %% "megalingual" % V.megalingual
+  /**
+    * Megalingual's core, as built for JavaScript. It is my own library, so it
+    * is built from source, at the commit which `project/sources.properties`
+    * pins.
+    */
+  lazy val megalingual: ProjectRef = Sources.project(
+    "SgtSwagrid/megalingual",
+    "megalingualJS",
+  )
 
   lazy val munit = libraryDependencies +=
     "org.scalameta" %% "munit" % V.munit % Test

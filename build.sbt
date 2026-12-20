@@ -1,5 +1,5 @@
-import com.alecdorrington.omnibrowser.plugin.OmnibrowserPlugin
 import IdeSettings.packagePrefix
+import com.alecdorrington.omnibrowser.plugin.OmnibrowserPlugin
 import org.scalajs.sbtplugin.ScalaJSPlugin
 import sbt._
 import sbt.Keys._
@@ -74,13 +74,13 @@ lazy val `omnibrowser-megalingual` = project
   .in(file("megalingual"))
   .dependsOn(
     `omnibrowser-core`,
+    Dependencies.megalingual,
     `omnibrowser-testkit` % Test,
   )
   .enablePlugins(ScalaJSPlugin)
   .settings(
     Linking.batchOnCi,
     packagePrefix := s"$projectRoot.megalingual",
-    Dependencies.megalingual,
     Dependencies.munitCatsEffect,
     Npm.beforeTests,
   )
