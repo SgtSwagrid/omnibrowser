@@ -12,7 +12,7 @@ object Dependencies:
     val circe       = "0.14.17"
     val laminar     = "18.0.0-M5"
     val megalingual = "0.7.1"
-    val munit       = "1.3.6"
+    val munit       = "1.3.7"
 
     val munitCatsEffect = "2.2.1"
 
