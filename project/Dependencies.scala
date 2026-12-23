@@ -15,6 +15,10 @@ object Dependencies:
 
     val munitCatsEffect = "2.2.1"
 
+    // My own libraries, each built from source at this commit of its repository
+    // (see `Sources`). Before a release, each must be the commit of a release.
+    val megalingual = "113f321c855535b7c729d62081c2648e2267c31b"
+
     /**
       * Also given in `plugins-omnibrowser.sbt`, which cannot see this file, as
       * it configures the build definition that this file belongs to.
@@ -39,11 +43,11 @@ object Dependencies:
 
   /**
     * Megalingual's core, as built for JavaScript. It is my own library, so it
-    * is built from source, at the commit which `project/sources.properties`
-    * pins.
+    * is built from source, at the commit given in `V`.
     */
   lazy val megalingual: ProjectRef = Sources.project(
     "SgtSwagrid/megalingual",
+    V.megalingual,
     "megalingualJS",
   )
 
