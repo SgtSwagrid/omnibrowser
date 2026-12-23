@@ -6,15 +6,18 @@ object Dependencies:
 
   object V:
 
-    val catsEffect  = "3.7.1"
-    val fs2         = "3.16.0"
-    val scalajsDom  = "2.8.1"
-    val circe       = "0.14.17"
-    val laminar     = "18.0.0-M5"
-    val megalingual = "0.7.1"
-    val munit       = "1.3.7"
+    val catsEffect = "3.7.1"
+    val fs2        = "3.16.0"
+    val scalajsDom = "2.8.1"
+    val circe      = "0.14.17"
+    val laminar    = "18.0.0-M5"
+    val munit      = "1.3.7"
 
     val munitCatsEffect = "2.2.1"
+
+    // My own libraries, each built from source at this commit of its repository
+    // (see `Sources`). Before a release, each must be the commit of a release.
+    val megalingual = "113f321c855535b7c729d62081c2648e2267c31b"
 
     /**
       * Also given in `plugins-omnibrowser.sbt`, which cannot see this file, as
@@ -38,8 +41,15 @@ object Dependencies:
 
   lazy val laminar = libraryDependencies += "com.raquo" %% "laminar" % V.laminar
 
-  lazy val megalingual = libraryDependencies +=
-    "com.alecdorrington" %% "megalingual" % V.megalingual
+  /**
+    * Megalingual's core, as built for JavaScript. It is my own library, so it
+    * is built from source, at the commit given in `V`.
+    */
+  lazy val megalingual: ProjectRef = Sources.project(
+    "SgtSwagrid/megalingual",
+    V.megalingual,
+    "megalingualJS",
+  )
 
   lazy val munit = libraryDependencies +=
     "org.scalameta" %% "munit" % V.munit % Test
