@@ -23,7 +23,7 @@ object Dependencies:
       * Also given in `plugins-omnibrowser.sbt`, which cannot see this file, as
       * it configures the build definition that this file belongs to.
       */
-    val scalajs = "1.22.0"
+    val scalajs = "1.23.0"
 
   lazy val catsEffect = libraryDependencies ++= Seq(
     "org.typelevel" %% "cats-effect" % V.catsEffect,
