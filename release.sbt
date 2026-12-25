@@ -1,8 +1,7 @@
 ThisBuild / description :=
   "Write browser extensions in Scala against a typed model of the browser."
 
-ThisBuild / homepage :=
-  Some(uri("https://alecdorrington.com/omnibrowser"))
+ThisBuild / homepage := Some(uri("https://alecdorrington.com/omnibrowser"))
 
 ThisBuild / organization         := "com.alecdorrington"
 ThisBuild / organizationName     := "SgtSwagrid"
