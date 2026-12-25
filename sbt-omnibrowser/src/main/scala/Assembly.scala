@@ -2,7 +2,7 @@ package com.alecdorrington.omnibrowser.plugin
 
 import sbt.{*, given}
 import sbt.internal.util.MessageOnlyException
-import scala.sys.process.{Process, ProcessLogger}
+import scala.sys.process.ProcessLogger
 
 /**
   * The layout of an extension for the browser `target`, as the object named
@@ -26,6 +26,7 @@ final case class Assembly
       linked: Seq[File],
       assets: File,
       runner: File,
+      node: Node,
       log: Logger,
     )
     : File =
@@ -34,7 +35,7 @@ final case class Assembly
     IO.copy(
       linked.flatMap(bundles).map(file => file -> directory / file.getName),
     )
-    describe(directory, runner, log)
+    describe(directory, runner, node, log)
     directory
 
   /** The bundles linked into `linked`, and their source maps. */
@@ -42,13 +43,20 @@ final case class Assembly
     .get()
 
   /**
-    * Has the bundle describe the extension, through `runner`, which writes the
-    * files it describes into `directory`.
+    * Has the bundle describe the extension, through `runner`, which `node`
+    * runs, and which writes the files it describes into `directory`.
     */
-  private def describe(directory: File, runner: File, log: Logger): Unit =
-    val exit = Process(
-      command(directory, runner),
-    ).!(ProcessLogger(report(log), log.error(_)))
+  private def describe
+    (
+      directory: File,
+      runner: File,
+      node: Node,
+      log: Logger,
+    )
+    : Unit =
+    val exit = node
+      .run(arguments(directory, runner))
+      .!(ProcessLogger(report(log), log.error(_)))
     if exit != 0 then
       throw MessageOnlyException(
         s"Could not build the extension for ${ target.id }.",
@@ -59,8 +67,7 @@ final case class Assembly
     case s"warning: $warning" => log.warn(s"${ target.id }: $warning")
     case other                => log.info(other)
 
-  private def command(directory: File, runner: File): Seq[String] = Seq(
-    "node",
+  private def arguments(directory: File, runner: File): Seq[String] = Seq(
     runner.getAbsolutePath,
     directory.getAbsolutePath,
     extension,

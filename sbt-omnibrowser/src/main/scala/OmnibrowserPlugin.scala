@@ -52,6 +52,13 @@ object OmnibrowserPlugin extends AutoPlugin:
       "The version of the plugin, and of the Omnibrowser libraries to use with it.",
     )
 
+    // It is not cached, as a build may only download it once asked for it.
+
+    @transient
+    val omnibrowserNode = taskKey[Option[File]](
+      "The executable of the Node.js that builds and tests the extension, if not the one on the PATH.",
+    )
+
     // Neither is cached, as each runs the bundle and writes its files.
 
     @transient
@@ -100,6 +107,7 @@ object OmnibrowserPlugin extends AutoPlugin:
     omnibrowserTargets   := Target.values.toSeq,
     omnibrowserGeckoId := s"${ normalizedName.value }@${ organization.value }",
     omnibrowserAssets  := (Compile / sourceDirectory).value / "extension",
+    omnibrowserNode    := Def.uncached(None),
     scalaJSUseMainModuleInitializer := true,
     Compile / mainClass             := Some(entry),
     Compile / scalaJSLinkerConfig ~=
@@ -129,11 +137,15 @@ object OmnibrowserPlugin extends AutoPlugin:
     // running them builds it first.
     Test / jsEnvInput :=
       Def.uncached((Test / jsEnvInput).dependsOn(omnibrowserBuild).value),
-    Test / jsEnv := Def.uncached(NodeJSEnv(
-      NodeJSEnv
-        .Config()
-        .withEnv(Map(buildVariable -> layouts("development").value.toString)),
-    )),
+    Test / jsEnv := Def.uncached {
+      val node = Node(omnibrowserNode.value)
+      NodeJSEnv(
+        NodeJSEnv
+          .Config()
+          .withExecutable(node.name)
+          .withEnv(Map(buildVariable -> layouts("development").value.toString)),
+      )
+    },
   )
 
   /**
@@ -171,6 +183,7 @@ object OmnibrowserPlugin extends AutoPlugin:
     Minifier.minify(
       bundles.value,
       esVersion,
+      Node(omnibrowserNode.value),
       streams.value.log,
     )
   }
@@ -189,6 +202,7 @@ object OmnibrowserPlugin extends AutoPlugin:
     val assets    = omnibrowserAssets.value
     val build     = version.value
     val geckoId   = omnibrowserGeckoId.value
+    val node      = Node(omnibrowserNode.value)
     val log       = streams.value.log
     omnibrowserTargets
       .value
@@ -198,6 +212,7 @@ object OmnibrowserPlugin extends AutoPlugin:
           bundled,
           assets,
           runner,
+          node,
           log,
         ),
       )
