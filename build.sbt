@@ -133,5 +133,10 @@ lazy val omnibrowser = project
       `omnibrowser-laminar`,
       `omnibrowser-megalingual`,
     ),
-    ScalaUnidoc / unidoc / scalacOptions ++= Seq("-project", "Omnibrowser"),
+    // sbt already names the project to Scaladoc, after its artifact, so that
+    // name is replaced: an option given twice is warned of.
+    ScalaUnidoc / unidoc / scalacOptions ~= { options =>
+      val (before, after) = options.span(_ != "-project")
+      before ++ Seq("-project", "Omnibrowser") ++ after.drop(2)
+    },
   )
