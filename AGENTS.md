@@ -46,7 +46,7 @@ This is a Scala library for writing browser extensions against a typed model of 
   `updater`'s transform takes the event, as Airstream's `Var.updater` does. Scala cannot infer the event's type from `-->`, so it is `Any` unless the transform annotates it.
   An fs2 stream runs through `browser.run` (so the testkit tracks it) while its event stream is started, and a `Deferred` interrupts it on stop.
   `signal`'s two overloads (a key's, and a tab's value's) share one generic receiver, `[B <: ContentBrowser]`, the tab's asking for `B <:< Browser`: Scala picks among extension overloads by receiver before the arguments, so a separate `extension (browser: Browser)` hides `signal(key)` from pages, and duplicating it there is ambiguous.
-- `example`: an extension built with both, whose popup is Laminar's, and tested with the testkit in both ways. The output is under `target/out/sjs1/scala-3.9.0/omnibrowser-example/omnibrowser/`.
+- `example`: an extension built with both, whose popup is Laminar's, and tested with the testkit in both ways. The output is under `target/out/sjs1/scala-3.10.1/omnibrowser-example/omnibrowser/`.
 - Each subproject's `README.md` holds its installation and usage in detail, mostly in tables. The main README gives only the plugin's installation, one example and a table of the subprojects, each described in a line and linked to its README; links go from the main README to the subprojects', never back. Keep each current as its subproject changes, and give a new subproject one, with a row in that table.
 - The plugin makes every test run build the extension first (through `Test / jsEnvInput`, as `test` is an input task in sbt 2), and tells the tests where it is through `OMNIBROWSER_BUILD`.
 
