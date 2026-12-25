@@ -29,6 +29,7 @@ The [testkit](../testkit) and [`omnibrowser-laminar`](../laminar) are the projec
 | `omnibrowserAssets` | `src/main/extension` | The files copied into the extension as they are, such as its icons |
 | `omnibrowserGeckoId` | `<normalizedName>@<organization>` | The extension's ID in Firefox |
 | `omnibrowserVersion` | The plugin's own | The version of the Omnibrowser libraries to use with it |
+| `omnibrowserNode` | `None`, for the `node` on the `PATH` | The executable of the Node.js that builds and tests the extension, as `Def.uncached(Some(file("/opt/node/bin/node")))`. It is a task, so that a build may download one. Its `npx` is taken from beside it, where a distribution keeps it |
 
 | Target | Runs in | Loads unpacked | Is published to |
 | --- | --- | --- | --- |
@@ -44,4 +45,5 @@ It links the extension's code twice: a bundle for the background and pages, and 
 For release, it minifies both with [esbuild](https://esbuild.github.io), at a fixed version that `npx` fetches from npm, as Scala.js advises: its own minifier shortens only the names of properties.
 It then runs the first under Node, which gives the extension's manifest, a small bootstrap for each part, and its pages, and writes them out for each browser.
 It builds the extension before each test run, so that the tests may run it as built.
+Each of these runs the Node.js that `omnibrowserNode` gives, or else the one on the `PATH`.
 As sbt runs it, it is compiled with sbt's own Scala version.
