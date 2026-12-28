@@ -2,10 +2,28 @@ import IdeSettings.packagePrefix
 import com.alecdorrington.omnibrowser.plugin.OmnibrowserPlugin
 import org.scalajs.jsenv.nodejs.NodeJSEnv
 import org.scalajs.sbtplugin.ScalaJSPlugin
-import sbt._
-import sbt.Keys._
-import sbtunidoc.BaseUnidocPlugin.autoImport.*
 import sbtunidoc.ScalaUnidocPlugin
+
+ThisBuild / description :=
+  "Write browser extensions in Scala against a typed model of the browser."
+
+ThisBuild / homepage := Some(uri("https://alecdorrington.com/omnibrowser"))
+
+ThisBuild / organization         := "com.alecdorrington"
+ThisBuild / organizationName     := "SgtSwagrid"
+ThisBuild / organizationHomepage := Some(uri("https://github.com/SgtSwagrid"))
+
+ThisBuild / versionScheme := Some("strict")
+
+ThisBuild / licenses :=
+  List("MIT" -> uri("https://opensource.org/licenses/MIT"))
+
+ThisBuild / developers := List(Developer(
+  id = "SgtSwagrid",
+  name = "Alec Dorrington",
+  email = "alecdorrington@gmail.com",
+  url = uri("https://github.com/SgtSwagrid"),
+))
 
 ThisBuild / scalaVersion := "3.10.1"
 
