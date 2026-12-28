@@ -2,7 +2,7 @@ import org.scalajs.sbtplugin.ScalaJSPlugin.autoImport.*
 import sbt.*
 import sbt.Keys.*
 import sbt.internal.util.MessageOnlyException
-import scala.sys.process.{Process, ProcessLogger}
+import scala.sys.process.{Process, ProcessBuilder, ProcessLogger}
 import scala.util.Properties
 
 /**
@@ -22,11 +22,11 @@ object Npm:
     */
   lazy val installation: Setting[?] = ThisBuild / npmInstall := Def.uncached {
     val root = (LocalRootProject / baseDirectory).value
+    val node = ManagedNode.nodeExecutable.value
     val log  = streams.value.log
     if !isCurrent(root) then
       log.info("Installing the packages from npm that the tests use.")
-      val exit =
-        Process(npm :+ "ci", root).!(ProcessLogger(log.info(_), log.info(_)))
+      val exit = npm(node, root).!(ProcessLogger(log.info(_), log.info(_)))
       if exit != 0 then
         throw MessageOnlyException(
           s"npm failed to install the packages, with exit code $exit.",
@@ -45,6 +45,16 @@ object Npm:
     installed.exists && installed.lastModified >= (root / "package-lock.json")
       .lastModified
 
-  /** npm, which Windows runs through its shell, as a script. */
-  private val npm: Seq[String] =
-    if Properties.isWin then Seq("cmd", "/c", "npm") else Seq("npm")
+  /**
+    * The process of `npm ci` in `root`, with the npm that came with `node`,
+    * beside it. It is a script, which Windows runs through its shell, and which
+    * looks on the `PATH` for the Node.js to run it, so `node` leads that.
+    */
+  private def npm(node: File, root: File): ProcessBuilder =
+    val beside = node.getParentFile
+    val script =
+      if Properties.isWin then Seq("cmd", "/c", (beside / "npm.cmd").getPath)
+      else Seq((beside / "npm").getPath)
+    val rest = sys.env.get("PATH").orElse(sys.env.get("Path")).toSeq
+    val path = (beside.getPath +: rest).mkString(java.io.File.pathSeparator)
+    Process(script :+ "ci", root, "PATH" -> path)

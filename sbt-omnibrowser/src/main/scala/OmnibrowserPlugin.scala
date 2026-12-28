@@ -55,8 +55,8 @@ object OmnibrowserPlugin extends AutoPlugin:
     // It is not cached, as a build may only download it once asked for it.
 
     @transient
-    val omnibrowserNode = taskKey[Option[File]](
-      "The executable of the Node.js that builds and tests the extension, if not the one on the PATH.",
+    val omnibrowserNode = taskKey[File](
+      "The executable of the Node.js that builds and tests the extension.",
     )
 
     // Neither is cached, as each runs the bundle and writes its files.
@@ -107,7 +107,7 @@ object OmnibrowserPlugin extends AutoPlugin:
     omnibrowserTargets   := Target.values.toSeq,
     omnibrowserGeckoId := s"${ normalizedName.value }@${ organization.value }",
     omnibrowserAssets  := (Compile / sourceDirectory).value / "extension",
-    omnibrowserNode    := Def.uncached(None),
+    omnibrowserNode    := Def.uncached(unset),
     scalaJSUseMainModuleInitializer := true,
     Compile / mainClass             := Some(entry),
     Compile / scalaJSLinkerConfig ~=
@@ -138,14 +138,22 @@ object OmnibrowserPlugin extends AutoPlugin:
     Test / jsEnvInput :=
       Def.uncached((Test / jsEnvInput).dependsOn(omnibrowserBuild).value),
     Test / jsEnv := Def.uncached {
-      val node = Node(omnibrowserNode.value)
       NodeJSEnv(
         NodeJSEnv
           .Config()
-          .withExecutable(node.name)
+          .withExecutable(omnibrowserNode.value.getAbsolutePath)
           .withEnv(Map(buildVariable -> layouts("development").value.toString)),
       )
     },
+  )
+
+  /**
+    * Fails, as the build has not said which Node.js to use, and none is ever
+    * looked for on the `PATH`, so that the same one runs everywhere.
+    */
+  private def unset: Nothing = throw MessageOnlyException(
+    "Set `omnibrowserNode` to the executable of the Node.js that builds and " +
+      "tests the extension.",
   )
 
   /**
