@@ -55,7 +55,7 @@ This is a Scala library for writing browser extensions against a typed model of 
 
 ### Gotchas
 
-- Many files are synced from `SgtSwagrid/scala-library-config` by GitHub Graph, which reverts a change made here: each that it has but `README.md` and `build.sbt`, such as `.gitignore`, `CONTRIBUTING.md`, `docs/STYLE_GUIDE.md`, `.github/**` (CI included), `project/IdeSettings.scala`, `project/build.properties` and `project/plugins-{common,library}.sbt`. Change them there.
+- Many files are synced from `SgtSwagrid/scala-library-config` by GitHub Graph, which reverts a change made here: each that it has but `README.md` and `build.sbt`, such as `.gitignore`, `docs/STYLE_GUIDE.md`, `.github/**` (CI included), `project/IdeSettings.scala`, `project/build.properties` and `project/plugins-{common,library}.sbt`. Change them there.
 - The tests' jsdom comes from npm, through `package.json` and `package-lock.json`. CI's workflow is synced, so the build installs it: `Npm.npmInstall` runs `npm ci` before the tests of each project with `Npm.beforeTests`, unless `node_modules` is newer than the lockfile.
   jsdom is pinned at 29.1.1, as jsdom 30 needs Node 22.22.2 or 24.15, newer than this machine's.
 - jsdom has no `innerText`, so `Dom` gives its elements one that is their `textContent`.
@@ -66,7 +66,7 @@ This is a Scala library for writing browser extensions against a typed model of 
 - In sbt 2, a task returning `File` must have its key marked `@transient`, or be wrapped in `Def.uncached`.
 - An extension's parts are methods (`def background()`, `contentScripts()`, `popup()`, `options()`) so that the content bundle reaches only `contentScripts()` and the object's own vals. Never make them vals (Scala 3 rejects a `val` overriding them anyway), and keep `launch.Bootstrap.startContent` from reaching the other parts.
 - In sbt 2, `test` runs only the tests that changes may affect, and those that failed; `testFull` runs them all.
-- Format with `scalafmtAll`, which CI checks. Not with `scalafmtSbt`, which would reformat `build.sbt` and `project/*.scala` beyond what you changed, as `main` leaves them unformatted.
+- Format with `scalafmtRepo`, which CI checks.
 - A `/*` in a comment, as in a match pattern like `https://*/*`, opens a nested comment in Scala.
 - CI's sbt has a 1 GB heap, which cannot hold every project's linker's incremental state at once: once a `sharing` project (since removed) added three more linkers, the test step ran out of heap and hung until it timed out, with no log. So every Scala.js project links in batch mode on CI (`Linking.batchOnCi`, when `CI` is set), keeping no state, and `build.sbt` limits `ScalaJSTags.Link` to two at once, which the plugin's content scripts' link is tagged as. To reproduce CI here, run sbt with `-Xmx1g`, pinned to four cores (`cmd /c start /affinity F /wait /b java -Xmx1g -jar ...`), with `CI` set or not. A cancelled run's log survives, as a timed-out one's may not.
 - On this Windows machine, `sbt` cannot start its server (the space in the Java path). Run it in-process instead: `java -jar "C:/Program Files (x86)/sbt/bin/sbt-launch.jar" <commands>`.
@@ -88,8 +88,6 @@ This is a Scala library for writing browser extensions against a typed model of 
 
 - When the user asks for help with a compilation or type error, start by running `sbt compile` to see the error for yourself.
   If there are many errors, making it unclear which one the user is referring to, ask them to clarify, and then focus only on that issue.
-- IntelliJ MCP integration is active. When a request seems to implicitly refer to something the user is looking at, always check
-  `mcp__ide__getDiagnostics` first to see which file(s) are open and get associated diagnostics (errors, warnings, and info hints with line numbers).
 
 #### Testing
 
