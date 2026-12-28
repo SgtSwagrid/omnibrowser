@@ -17,14 +17,16 @@
 ## ⬇️ Installation
 
 The following applies for [Scala 3](https://www.scala-lang.org/) projects built with [sbt 2](https://www.scala-sbt.org/).
-Add the plugin to your `project/plugins.sbt` file, with the desired version number (e.g. [latest](../../releases/latest)), and enable it in your `build.sbt` file:
+Add the plugin to your `project/plugins.sbt` file, with the desired version number (e.g. [latest](../../releases/latest)), and enable it in your `build.sbt` file, naming the [Node.js](https://nodejs.org/) that builds and tests the extension, as none is looked for on the `PATH`:
 
 ```scala
 // project/plugins.sbt
 addSbtPlugin("com.alecdorrington" % "sbt-omnibrowser" % "{version}")
 
 // build.sbt
-lazy val extension = project.enablePlugins(OmnibrowserPlugin)
+lazy val extension = project
+  .enablePlugins(OmnibrowserPlugin)
+  .settings(omnibrowserNode := Def.uncached(file("/opt/node/bin/node")))
 ```
 
 ## 🚀 Usage

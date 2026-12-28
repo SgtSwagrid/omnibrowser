@@ -1,5 +1,6 @@
 import IdeSettings.packagePrefix
 import com.alecdorrington.omnibrowser.plugin.OmnibrowserPlugin
+import org.scalajs.jsenv.nodejs.NodeJSEnv
 import org.scalajs.sbtplugin.ScalaJSPlugin
 import sbt._
 import sbt.Keys._
@@ -15,6 +16,13 @@ ThisBuild / scalacOptions ++= Seq(
 )
 
 val projectRoot = "com.alecdorrington.omnibrowser"
+
+// Whatever is compiled to JavaScript runs in the Node.js that sbt downloads
+// itself (see `ManagedNode`), never in one on the `PATH`.
+ThisBuild / jsEnv := Def.uncached {
+  val node = ManagedNode.nodeExecutable.value.getAbsolutePath
+  NodeJSEnv(NodeJSEnv.Config().withExecutable(node))
+}
 
 // The tests give the fake browser's pages a DOM through jsdom, from npm.
 Npm.installation
@@ -108,8 +116,9 @@ lazy val `omnibrowser-example` = project
   .enablePlugins(OmnibrowserPlugin)
   .settings(
     Linking.batchOnCi,
-    packagePrefix  := s"$projectRoot.example",
-    publish / skip := true,
+    packagePrefix   := s"$projectRoot.example",
+    publish / skip  := true,
+    omnibrowserNode := Def.uncached(ManagedNode.nodeExecutable.value),
     Dependencies.munitCatsEffect,
     Npm.beforeTests,
   )
