@@ -25,17 +25,18 @@ private[testkit] final class Activity:
   private var failures = Vector.empty[Throwable]
 
   /**
-    * The runtime of the extension's programs, which counts each step that it
-    * has yet to run, so that the extension is busy until it has run them, as
-    * between a program's start and its first message.
+    * Runs each step of the extension's programs in a task of its own, and
+    * counts each that it has yet to run, so that the extension is busy until it
+    * has run them, as between a program's start and its first message.
     */
-  private val runtime: IORuntime =
-    val compute = Counted(IORuntime.global.compute, this)
-    IORuntime
-      .builder()
-      .setCompute(compute, () => ())
-      .setBlocking(compute, () => ())
-      .build()
+  private val compute = Counted(IORuntime.global.compute, this)
+
+  /** The runtime of the extension's programs as they run within the test. */
+  private val runtime: IORuntime = IORuntime
+    .builder()
+    .setCompute(compute, () => ())
+    .setBlocking(compute, () => ())
+    .build()
 
   /** Starts `program` without waiting, recording any failure. */
   def launch(program: IO[Unit]): Unit =
@@ -44,6 +45,13 @@ private[testkit] final class Activity:
       .handleErrorWith(error => IO(fail(error)))
       .guarantee(IO(touch()))
       .unsafeRunAndForget()(using runtime)
+
+  /**
+    * Runs `step` in a task of its own, until which the extension is busy, as
+    * the runtime of a part of a built extension asks of each step that it has
+    * yet to run.
+    */
+  def defer(step: => Unit): Unit = compute.execute(() => step)
 
   /** Records that a message awaits its response. */
   def await(): Unit =

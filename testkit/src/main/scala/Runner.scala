@@ -328,6 +328,14 @@ private[testkit] final class Sandbox
   private val globals = Sandbox.shared.filterNot((name, _) => has(name)) ++ Seq(
     "console"               -> SandboxConsole(activity),
     Sandbox.apiName(target) -> context.api,
+    // The part's programs run on its own runtime, which asks for a task for
+    // each step through `setImmediate`, where there is one, as cats-effect's
+    // does, so that the extension is busy until it has run them.
+    "setImmediate" ->
+      (((task: js.Function0[Unit]) => activity.defer(task())): js.Function1[
+        js.Function0[Unit],
+        Unit,
+      ]),
     // Chromium's and Safari's background is a service worker, which loads the
     // bundle itself.
     "importScripts" ->
